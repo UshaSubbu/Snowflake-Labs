@@ -1,9 +1,4 @@
-#------------------------------------------------------------------------------
-# Hands-On Lab: Data Engineering with Snowpark
-# Script:       07_daily_city_metrics_process_sp/app.py
-# Author:       Jeremiah Hansen, Caleb Baechtold
-# Last Updated: 1/9/2023
-#------------------------------------------------------------------------------
+
 
 import time
 from snowflake.snowpark import Session
@@ -14,6 +9,7 @@ import snowflake.snowpark.functions as F
 def table_exists(session, schema='', name=''):
     exists = session.sql("SELECT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{}' AND TABLE_NAME = '{}') AS TABLE_EXISTS".format(schema, name)).collect()[0]['TABLE_EXISTS']
     return exists
+
 
 def create_daily_city_metrics_table(session):
     SHARED_COLUMNS= [T.StructField("DATE", T.DateType()),
@@ -91,6 +87,8 @@ def merge_daily_city_metrics(session):
 
     _ = session.sql('ALTER WAREHOUSE HOL_WH SET WAREHOUSE_SIZE = XSMALL').collect()
 
+
+
 def main(session: Session) -> str:
     # Create the DAILY_CITY_METRICS table if it doesn't exist
     if not table_exists(session, schema='ANALYTICS', name='DAILY_CITY_METRICS'):
@@ -102,21 +100,11 @@ def main(session: Session) -> str:
     return f"Successfully processed DAILY_CITY_METRICS"
 
 
-# For local debugging
-# Be aware you may need to type-convert arguments if you add input parameters
 if __name__ == '__main__':
-    # Add the utils package to our path and import the snowpark_utils function
-    import os, sys
-    current_dir = os.getcwd()
-    parent_parent_dir = os.path.dirname(os.path.dirname(current_dir))
-    sys.path.append(parent_parent_dir)
-
-    from utils import snowpark_utils
-    session = snowpark_utils.get_snowpark_session()
-
-    if len(sys.argv) > 1:
-        print(main(session, *sys.argv[1:]))  # type: ignore
-    else:
-        print(main(session))  # type: ignore
-
-    session.close()
+    # Create a local Snowpark session
+    with Session.builder.getOrCreate() as session:
+        import sys
+        if len(sys.argv) > 1:
+            print(main(session, *sys.argv[1:]))  # type: ignore
+        else:
+            print(main(session))  # type: ignore
