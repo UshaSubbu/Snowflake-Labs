@@ -10,7 +10,6 @@ def table_exists(session, schema='', name=''):
     exists = session.sql("SELECT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{}' AND TABLE_NAME = '{}') AS TABLE_EXISTS".format(schema, name)).collect()[0]['TABLE_EXISTS']
     return exists
 
-
 def create_daily_city_metrics_table(session):
     SHARED_COLUMNS= [T.StructField("DATE", T.DateType()),
                                         T.StructField("CITY_NAME", T.StringType()),
@@ -88,7 +87,6 @@ def merge_daily_city_metrics(session):
     _ = session.sql('ALTER WAREHOUSE HOL_WH SET WAREHOUSE_SIZE = XSMALL').collect()
 
 
-
 def main(session: Session) -> str:
     # Create the DAILY_CITY_METRICS table if it doesn't exist
     if not table_exists(session, schema='ANALYTICS', name='DAILY_CITY_METRICS'):
@@ -108,3 +106,4 @@ if __name__ == '__main__':
             print(main(session, *sys.argv[1:]))  # type: ignore
         else:
             print(main(session))  # type: ignore
+

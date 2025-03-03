@@ -1,4 +1,5 @@
 
+
 import time
 from snowflake.snowpark import Session
 import snowflake.snowpark.functions as F
@@ -10,6 +11,8 @@ def table_exists(session, schema='', name=''):
                                 SELECT * FROM INFORMATION_SCHEMA.TABLES 
                                 WHERE TABLE_SCHEMA = '{}' 
                                 AND TABLE_NAME = '{}') AS TABLE_EXISTS""".format(schema, name)).collect()[0]['TABLE_EXISTS']
+
+
     return exists
 
 def create_orders_table(session):
@@ -21,6 +24,7 @@ def create_orders_stream(session):
     _ = session.sql("CREATE STREAM HARMONIZED.ORDERS_STREAM ON TABLE HARMONIZED.ORDERS").collect()
 
 def merge_order_updates(session):
+
     _ = session.sql("ALTER WAREHOUSE HOL_WH SET WAREHOUSE_SIZE = XLARGE WAIT_FOR_COMPLETION = TRUE").collect()
 
     source = session.table("HARMONIZED.POS_FLATTENED_V_STREAM")
@@ -40,6 +44,7 @@ def merge_order_updates(session):
 
 def main(session: Session) -> str:
     """Create the ORDERS and ORDERS_STREAM stream if they don't exist"""
+
     if not table_exists(session, schema='HARMONIZED', name='ORDERS'):
         create_orders_table(session)
         create_orders_stream(session)

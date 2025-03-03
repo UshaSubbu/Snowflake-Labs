@@ -34,6 +34,9 @@ def load_raw_table(session, tname=None, s3dir=None, year=None, schema=None):
     df = session.read.option("compression", "snappy") \
                             .parquet(location)
     df.copy_into_table("{}".format(tname))
+    comment_text = '''{"origin":"sf_sit-is","name":"snowpark_101_de","version":{"major":1, "minor":0},"attributes":{"is_quickstart":1, "source":"sql"}}'''
+    sql_command = f"""COMMENT ON TABLE {tname} IS '{comment_text}';"""
+    session.sql(sql_command).collect()
 
 # SNOWFLAKE ADVANTAGE: Warehouse elasticity (dynamic scaling)
 
@@ -66,16 +69,7 @@ def validate_raw_tables(session):
 
 # For local debugging
 if __name__ == "__main__":
-    # Add the utils package to our path and import the snowpark_utils function
-    import os, sys
-    current_dir = os.getcwd()
-    parent_dir = os.path.dirname(current_dir)
-    sys.path.append(parent_dir)
-
-    from utils import snowpark_utils
-    session = snowpark_utils.get_snowpark_session()
-
-    load_all_raw_tables(session)
-#    validate_raw_tables(session)
-
-    session.close()
+    # Create a local Snowpark session
+    with Session.builder.getOrCreate() as session:
+        load_all_raw_tables(session)
+#        validate_raw_tables(session)
